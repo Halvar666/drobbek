@@ -1,7 +1,18 @@
 {
   "addons": {
     "drobbek@warforum.xyz": {
-      "updates": []
+      "updates": [
+        {
+          "version": "2.0.0.9",
+          "update_link": "https://github.com/Halvar666/drobbek/releases/download/v2.0.0b2/Drobbek-2.0.0b2-MOD-Firefox142-signed.xpi",
+          "update_hash": "sha256:d7890ef6ebaff194e223a62c701badd09aefd7ac1e684f2dd8284756e5be2746",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "142.0"
+            }
+          }
+        }
+      ]
     }
   }
 }
