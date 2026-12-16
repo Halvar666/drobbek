@@ -1,0 +1,57 @@
+{
+  "manifest_version": 2,
+  "name": "Drobbek MOD",
+  "version": "2.0.0.9",
+  "description": "phpBB/Warforum moderator tools with BBCode validation and live syntax highlighting, editor line numbers and error navigation, configurable IMG-to-CODE conversion, and complete removal of selected images and clickable thumbnails.",
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "persistent": true
+  },
+  "permissions": [
+    "<all_urls>",
+    "clipboardWrite",
+    "contextMenus",
+    "storage",
+    "tabs"
+  ],
+  "icons": {
+    "48": "icons/icon48.png",
+    "96": "icons/icon96.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/bbcode.js",
+        "content/moderator.js",
+        "content/view.js",
+        "content/content.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "browser_action": {
+    "default_title": "Drobbek",
+    "default_popup": "popup/popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "drobbek@warforum.xyz",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      },
+      "update_url": "https://raw.githubusercontent.com/Halvar666/drobbek/main/updates.json"
+    }
+  }
+}

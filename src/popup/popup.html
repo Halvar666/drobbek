@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Drobbek</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="title">Drobbek</div>
+    <button id="openOptions" class="link">Nastavení</button>
+  </header>
+
+  <section>
+    <label class="row">
+      <span>Filtr příspěvků</span>
+      <select id="filter">
+        <option value="all">Všechny</option>
+        <option value="links">Pouze s odkazy (CODE)</option>
+        <option value="nolinks">Pouze bez odkazů (CODE)</option>
+        <option value="mods">Pouze moderátorské</option>
+        <option value="my">Pouze vlastní</option>
+        <option value="myreact">Vlastní + reakce na mě</option>
+      </select>
+    </label>
+    <div id="filterStatus" role="status" class="filter-status"></div>
+
+    <div class="grid">
+      <label><input type="checkbox" id="hideAvatars"> Skrýt avatary</label>
+      <label><input type="checkbox" id="hideRanks"> Skrýt hodnosti</label>
+      <label><input type="checkbox" id="hideSign"> Skrýt podpisy</label>
+      <label><input type="checkbox" id="hideDetails"> Skrýt detaily</label>
+    </div>
+
+    <div class="buttons">
+      <button id="applyView">Použít</button>
+      <button id="harvest">Seznam topiců</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="subtitle">Šablony</div>
+    <select id="templates"></select>
+    <div class="buttons">
+      <button id="insertTemplate">Vložit do editoru</button>
+      <button id="copyTemplate">Kopírovat</button>
+    </div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Drobbek – Generovat seznam</title>
+  <link rel="stylesheet" href="harvest.css" />
+</head>
+<body>
+  <header>
+    <div class="title">Drobbek – Generovat seznam</div>
+    <div class="meta" id="status"></div>
+  </header>
+
+  <main>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" id="tabGenerate" type="button">Generovat seznam</button>
+    <button class="tab" id="tabFormat" type="button">Formát seznamu</button>
+  </nav>
+
+    <div id="panelGenerate">
+<section class="card" id="step1">
+      <h2>1) Vyber fórum</h2>
+      <div class="row">
+        <label class="grow">
+          Fórum
+          <select id="subforum"></select>
+        </label>
+        <button id="loadTopics">Načíst témata</button>
+      </div>
+      <div class="hint">
+        Nabídka se zaplní postupně – fóra se přidají poté, co na nich jednou vygeneruješ seznam.
+      </div>
+    </section>
+
+    <section class="card" id="step2" style="display:none">
+      <h2>2) Vyber počáteční písmena</h2>
+      <div class="row">
+        <button id="selAll">Vše</button>
+        <button id="selNone">Nic</button>
+        <button id="sel09">0–9</button>
+      </div>
+      <div class="grid" id="letters"></div>
+      <div class="row end">
+        <button id="generate">Generovat</button>
+      </div>
+    </section>
+
+    <section class="card" id="step3" style="display:none">
+      <h2>3) Výstup</h2>
+      <textarea id="output" spellcheck="false"></textarea>
+      <div class="row end">
+        <button id="copy">Kopírovat</button>
+              </div>
+    </section>
+  </div>
+
+<div id="panelFormat" style="display:none">
+  <section class="card">
+    <h2>Formát hlavičky pro každé písmeno</h2>
+    <textarea id="tplHeader" spellcheck="false"></textarea>
+  </section>
+  <section class="card">
+    <h2>Formát řádku</h2>
+    <textarea id="tplRow" spellcheck="false"></textarea>
+    <div class="hint" style="margin-top:10px">
+      Použijte zástupné znaky:<br>
+      <b>%letter</b> pro aktuální písmeno<br>
+      <b>%title</b> pro název topicu<br>
+      <b>%link</b> pro url
+    </div>
+    <div class="row end" style="margin-top:10px">
+      <button id="resetFormat" type="button">Obnovit výchozí</button>
+      <button id="saveFormat" type="button">Uložit</button>
+    </div>
+  </section>
+</div>
+</main>
+
+  <script src="harvest.js"></script>
+</body>
+</html>

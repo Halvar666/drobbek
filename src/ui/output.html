@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Drobbek – Výstup</title>
+  <style>
+    body{margin:0;font:14px system-ui,sans-serif;background:#f6f6f6;color:#222}
+    header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#2b2b2b;color:#fff}
+    main{max-width:980px;margin:14px auto;padding:0 14px}
+    textarea{width:100%;min-height:70vh;padding:10px;border-radius:10px;border:1px solid #ccc;font:13px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .row{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
+    button{padding:7px 10px;cursor:pointer}
+    #status{opacity:.85;font-size:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div>Drobbek – Výstup</div>
+    <div id="status"></div>
+  </header>
+  <main>
+    <textarea id="out" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="copy">Kopírovat</button>
+    </div>
+  </main>
+  <script src="output.js"></script>
+</body>
+</html>

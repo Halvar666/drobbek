@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Drobbek – Nastavení</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <h1>Drobbek – Nastavení</h1>
+
+  <section>
+    <h2>Psaní příspěvků</h2>
+    <div class="grid">
+      <label><input type="checkbox" id="resizeTextarea"> Povolit změnu velikosti pole odpovědi</label>
+      <label><input type="checkbox" id="predefinedMsg"> Používat šablony</label>
+      <label><input type="checkbox" id="insertAtCursor"> Vkládat smajlíky na pozici kurzoru</label>
+      <label><input type="checkbox" id="livePreview"> Používat živý náhled odesílaného textu</label>
+      <label><input type="checkbox" id="internalCheck"> Kontrolovat správnost tagů v příspěvku</label>
+      <p class="hint">Kontrola probíhá už při psaní i při otevření staršího příspěvku. Chybné tagy se zvýrazní červeně; před odesláním zůstává zachováno závěrečné upozornění.</p>
+      <label><input type="checkbox" id="lineNumbers"> Zobrazovat čísla řádků v editoru</label>
+      <p class="hint">Číslují se skutečné řádky textu. Při zapnuté kontrole BBCode jsou chybné řádky označené červeně. Změny nastavení uložte a obnovte stránku.</p>
+      <label><input type="checkbox" id="quickMsgSmiles"> Přidat smajlíky k rychlé odpovědi</label>
+      <label><input type="checkbox" id="quickMsgBBtags"> Přidat BB tagy k rychlé odpovědi</label>
+      <label><input type="checkbox" id="quickQuote"> Citovat přes rychlou odpověď</label>
+      <label><input type="checkbox" id="clickableNicks"> Používat klikací nicky</label>
+      <label><input type="checkbox" id="searchNreplace"> Používat „Najít a nahradit“</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Prohlížení topiců</h2>
+    <div class="grid">
+      <label><input type="checkbox" id="hideRanks"> Skrýt hodnosti</label>
+      <label><input type="checkbox" id="hideAvatars"> Skrýt avatary</label>
+      <label><input type="checkbox" id="hideSign"> Skrýt podpisy</label>
+      <label><input type="checkbox" id="hideDetails"> Skrýt detaily</label>
+      <label><input type="checkbox" id="modcpEdit"> Přidat tlačítka editace/mazání v modcp (WAR forum)</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Moderátorské nástroje</h2>
+    <div class="grid">
+      <label><input type="checkbox" id="modImgCode"> Povolit převod IMG → CODE</label>
+      <label><input type="checkbox" id="modRemoveImages"> Povolit úplné odstranění obrázků</label>
+    </div>
+    <p class="hint">Změny se projeví po obnovení stránky tématu.</p>
+  </section>
+
+  <section>
+    <h2>Šablony</h2>
+    <div class="row">
+      <input id="tplTitle" placeholder="Název" />
+      <button id="addTpl">Přidat</button>
+    </div>
+    <textarea id="tplText" placeholder="Text šablony"></textarea>
+    <div class="row">
+      <button id="saveTpl">Uložit</button>
+      <button id="removeTpl">Odebrat</button>
+      <button id="moveUp">▲</button>
+      <button id="moveDown">▼</button>
+    </div>
+    <div class="row">
+      <select id="tplList" size="6"></select>
+    </div>
+  </section>
+
+  <section>
+    <h2>Black/white list</h2>
+    <div class="grid2">
+      <label>Whitelist (odděleno čárkou)<br><input id="whitelist" /></label>
+      <label>Blacklist (odděleno čárkou)<br><input id="blacklist" /></label>
+    </div>
+  </section>
+
+  <div class="row actions">
+    <button id="saveAll">Uložit vše</button>
+    <span id="status"></span>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

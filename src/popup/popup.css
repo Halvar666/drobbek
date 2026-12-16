@@ -1,0 +1,13 @@
+body{font:13px system-ui, sans-serif; margin:0; min-width:320px; color:#222}
+header{display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:#f3f3f3; border-bottom:1px solid #ddd}
+.title{font-weight:700}
+.link{border:0; background:transparent; color:#06c; cursor:pointer; padding:4px 6px}
+section{padding:10px 12px; border-bottom:1px solid #eee}
+.row{display:flex; align-items:center; justify-content:space-between; gap:10px}
+select{min-width:160px}
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:10px 0}
+.buttons{display:flex; gap:8px; margin-top:8px}
+button{padding:6px 10px; cursor:pointer}
+.subtitle{font-weight:600; margin-bottom:6px}
+
+.filter-status{font-size:12px;margin:3px 0 6px;min-height:1em;opacity:.85}

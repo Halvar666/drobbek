@@ -1,0 +1,24 @@
+body{margin:0;font:14px system-ui,sans-serif;background:#f6f6f6;color:#222}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#2b2b2b;color:#fff}
+.title{font-weight:700}
+.meta{opacity:.85;font-size:12px}
+main{max-width:920px;margin:14px auto;padding:0 14px}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:12px 14px;margin:12px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+h2{margin:0 0 10px;font-size:16px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.grow{flex:1;min-width:280px}
+label{display:flex;flex-direction:column;gap:4px}
+select,button,textarea{font:inherit}
+select{padding:6px}
+button{padding:7px 10px;cursor:pointer}
+.hint{margin-top:8px;font-size:12px;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(8, minmax(46px, 1fr));gap:8px;margin-top:10px}
+.letter{border:1px solid #ccc;border-radius:999px;padding:6px 0;text-align:center;cursor:pointer;user-select:none}
+.letter.on{background:#2b2b2b;color:#fff;border-color:#2b2b2b}
+.end{justify-content:flex-end}
+textarea{width:100%;min-height:260px;padding:10px;border-radius:10px;border:1px solid #ccc}
+
+.tabs{display:flex;gap:8px;margin:10px 0 14px}
+.tab{padding:8px 12px;border:1px solid #ccc;background:#fff;border-radius:12px;cursor:pointer}
+.tab.on{background:#2b2b2b;color:#fff;border-color:#2b2b2b}
+#panelFormat textarea{width:100%;min-height:110px;padding:10px;border-radius:10px;border:1px solid #ccc;font:13px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
