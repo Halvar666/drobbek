@@ -50,7 +50,7 @@ Rozšíření pro Firefox určené pro uživatele a moderátory W.A.R. fóra (Wa
 
 ### Stav na liště Firefoxu
 
-Zelený panáček označuje aktivaci Drobbka na podporované stránce. Na ostatních stránkách je červený. Původní ikony 16 × 16 px pocházejí z uživatelem poskytnutého doplňku drobbek@shabbi.cz.xpi. Jejich původní licence nebyla ověřena.
+Zelený panáček označuje aktivaci Drobbka na podporované stránce. Na ostatních stránkách je červený. Původní ikony 16 × 16 px pocházejí z originálního doplňku drobbek@shabbi.cz.xpi. 
 
 ### Prohlížení témat
 
