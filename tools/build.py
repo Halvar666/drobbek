@@ -4,6 +4,8 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import argparse
 import hashlib
+import json
+from release_version import release_label
 
 root = Path(__file__).resolve().parents[1]
 src = root / "src"
@@ -13,6 +15,10 @@ args = parser.parse_args()
 out = args.output.resolve()
 if not out.name.endswith("-unsigned.xpi") or out.is_relative_to(src):
     parser.error("Output must be an -unsigned.xpi outside src/")
+manifest = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
+label = release_label(manifest)
+if not out.name.startswith("Drobbek-" + label + "-"):
+    parser.error("Output filename must begin with Drobbek-" + label + "-")
 out.parent.mkdir(parents=True, exist_ok=True)
 with ZipFile(out, "w", ZIP_DEFLATED, compresslevel=9) as z:
     for p in sorted(src.rglob("*")):

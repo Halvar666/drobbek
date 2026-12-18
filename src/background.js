@@ -23,16 +23,25 @@ const DEFAULTS = {
     insertAtCursor: true,
     predefinedMsg: true,
     livePreview: true,
+    autoDrafts: true,
     internalCheck: true,
     lineNumbers: true,
     quickMsgSmiles: true,
     quickMsgBBtags: true,
     searchNreplace: true,
+    editorShortcuts: true,
     clickableNicks: true,
-    quickQuote: true
+    quickQuote: true,
+    selectedQuote: true,
+    multiQuote: true,
+    topicDuplicateCheck: true
   },
   view: {
     hideAvatars: false,
+    internalLinkNames: true,
+    foldQuotes: true,
+    foldCode: true,
+    foldHeight: 300,
     hideRanks: false,
     hideSign: false,
     hideDetails: false,
@@ -54,7 +63,7 @@ const DEFAULTS = {
 };
 
 async function getSettings() {
-  const got = await browser.storage.local.get(null);
+  const got = await browser.storage.local.get(Object.keys(DEFAULTS));
   // merge defaults shallow
   return {
     ...DEFAULTS,
@@ -271,7 +280,22 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 });
 
+const quoteQueue = DrobbekQuoteQueue.createStore();
+browser.tabs.onRemoved.addListener(tabId => quoteQueue.removeTab(tabId));
+
+let topicIndexQueue = Promise.resolve();
 browser.runtime.onMessage.addListener(async (msg, sender) => {
+  if (["topicIndexRead","topicIndexAdd","topicIndexClear"].includes(msg?.type)) {
+    const run = topicIndexQueue.then(async () => {
+      if ((await getSettings()).post.topicDuplicateCheck === false) return {ok:false};
+      return DrobbekTopicIndex.handle(msg,sender,browser.storage.local);
+    });
+    topicIndexQueue = run.catch(()=>{});
+    try { return await run; } catch { return {ok:false}; }
+  }
+  if (msg?.type === "quoteQueue") {
+    return quoteQueue.handle(msg, sender);
+  }
   if (msg?.type === "openImageCodeEdit") {
     return await openImageCodeEdit(msg, sender);
   }

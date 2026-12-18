@@ -13,40 +13,6 @@
     [":nee:","nee.gif"],[":D","icon_029.gif"],[":-D","icon_034.gif"],[":-)","icon_041.gif"],
     [":(","icon_032.gif"],[":new:","new.gif"],[":cz:","czflag.gif"],[":sk:","skflag.gif"],
   ];
-  function escapeHtml(s){
-    return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-  }
-  function bb2html(input){
-    let s = escapeHtml(input);
-    // URLs
-    s = s.replace(/\[url\](https?:\/\/[^\s\[]+)\[\/url\]/gi, '<a href="$1" target="_blank" rel="noreferrer">$1</a>');
-    s = s.replace(/\[url=(https?:\/\/[^\s\]]+)\]([\s\S]*?)\[\/url\]/gi, '<a href="$1" target="_blank" rel="noreferrer">$2</a>');
-    // IMG
-    s = s.replace(/\[img\](https?:\/\/[^\s\[]+)\[\/img\]/gi, '<img src="$1" alt="">');
-    // Basic formatting
-    s = s.replace(/\[b\]([\s\S]*?)\[\/b\]/gi, "<strong>$1</strong>");
-    s = s.replace(/\[i\]([\s\S]*?)\[\/i\]/gi, "<em>$1</em>");
-    s = s.replace(/\[u\]([\s\S]*?)\[\/u\]/gi, "<u>$1</u>");
-    s = s.replace(/\[code\]([\s\S]*?)\[\/code\]/gi, "<pre><code>$1</code></pre>");
-    s = s.replace(/\[quote(?:=\"([^\"]+)\")?\]([\s\S]*?)\[\/quote\]/gi, (_m,a,b)=>{
-      const who = a ? `<div class="dbb-qwho">${escapeHtml(a)}</div>` : "";
-      return `<blockquote class="dbb-quote">${who}${b}</blockquote>`;
-    });
-    // Lists
-    s = s.replace(/\[list\]([\s\S]*?)\[\/list\]/gi, (_m,body)=>{
-      const items = body.split(/\[\*\]/).map(x=>x.trim()).filter(Boolean);
-      return "<ul>" + items.map(i=>`<li>${i}</li>`).join("") + "</ul>";
-    });
-    // line breaks
-    s = s.replace(/\r?\n/g, "<br>");
-    // smiles
-    for (const [code, file] of SMILES) {
-      const esc = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      s = s.replace(new RegExp(esc, "g"), `<img class="dbb-smile" src="${SMILES_URL_BASE}${file}" alt="${code}">`);
-    }
-    return s;
-  }
-
   // Validate paired BBCode tags with a stack, respecting CODE/NOPARSE/PRE.
   // analyzeTags() also returns exact source ranges for live editor highlighting.
   // Unknown custom tags are ignored to avoid false positives on forum-specific BBCode.
@@ -255,5 +221,5 @@
     return analyzeTags(input).errors;
   }
 
-  global.DrobbekBB = { bb2html, checkTags, analyzeTags, SMILES, SMILES_URL_BASE };
+  global.DrobbekBB = { checkTags, analyzeTags, SMILES, SMILES_URL_BASE };
 })(globalThis);

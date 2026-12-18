@@ -188,7 +188,7 @@
   }
   function getState(doc){
     let state = states.get(doc);
-    if (!state){ state = {view:{}, activeFilter:"all"}; states.set(doc,state); }
+    if (!state){ state = {view:{}, activeFilter:"all", author:null}; states.set(doc,state); }
     return state;
   }
   function updateStyles(doc, state){
@@ -271,7 +271,20 @@
     }
   }
 
-  function filterPosts(doc, filter){
+  // An author choice belongs to the current document only. Collect the full
+  // list, including currently filtered rows, so any selection can be undone.
+  function listAuthors(posts){
+    const unique = new Map();
+    for (const {author} of posts){
+      const key = norm(author);
+      if (!key) continue;
+      if (!unique.has(key)) unique.set(key,{name:author,count:0});
+      unique.get(key).count++;
+    }
+    return [...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,"cs",{numeric:true}));
+  }
+  function filterPosts(doc, filter, authorChoice){
+
     const state = getState(doc);
     const posts = collectPosts(doc);
     if (!FILTERS.has(filter)) return {ok:false,filter:state.activeFilter,error:"Neznámý filtr."};
@@ -280,6 +293,18 @@
     if ((filter === "my" || filter === "myreact") && !me){
       return {ok:false,filter:state.activeFilter,error:"Nepodařilo se zjistit přihlášeného uživatele."};
     }
+    // Legacy "all" (including the context menu) is a complete reset.
+    // The popup sends an explicit choice when changing only one criterion.
+    let choice = authorChoice === undefined ? (filter === "all" ? null : state.author) : authorChoice;
+    if (choice !== null) {
+      const match = typeof choice?.name === "string" && posts.find(p =>
+        p.author && norm(p.author) === norm(choice.name));
+      if (!match || !["only","hide"].includes(choice.mode)) {
+        return {ok:false,filter:state.activeFilter,error:"Vybraný autor není na této stránce dostupný."};
+      }
+      choice = {name:match.author, mode:choice.mode};
+    }
+    const chosen = choice && norm(choice.name);
     let visible = 0;
     for (const post of posts){
       let show = true;
@@ -289,12 +314,17 @@
       } else if (filter === "mods") show = post.isMod;
       else if (filter === "my" || filter === "myreact"){
         show = norm(post.author) === norm(me) ||
-          (filter === "myreact" && mentionsNick(post.body.textContent, me));
+          (filter === "myreact" && mentionsNick(global.DrobbekInternalLinks?.originalText(post.body) ?? post.body.textContent, me));
+      }
+      if (choice && show) {
+        const same = norm(post.author) === chosen;
+        show = choice.mode === "only" ? same : !same;
       }
       for (const row of post.rows) row.classList.toggle(CL.filtered,!show);
       if (show) visible++;
     }
     state.activeFilter = filter;
+    state.author = choice;
     updateStyles(doc,state);
     return {ok:true,filter,visible,total:posts.length};
   }
@@ -302,6 +332,7 @@
     const state = getState(doc);
     const posts = collectPosts(doc);
     return {ok:Boolean(posts.length),filter:state.activeFilter,total:posts.length,
+      authors:listAuthors(posts),author:state.author ? {...state.author} : null,
       visible:posts.filter(p => !hasClass(p.row,CL.filtered)).length};
   }
 

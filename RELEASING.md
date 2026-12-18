@@ -1,39 +1,58 @@
-# Drobbek MOD 2.0.0b2
+# Drobbek MOD 2.0.0b3
 
-WebExtension pro Warforum, Firefox 142 a novější.
-Interní (manifestová) verze: 2.0.0.9. ID: drobbek@warforum.xyz.
-Výchozím bodem je uživatelsky ověřená b2a7. V b2 se mění pouze manifest.
+- Veřejná verze 2.0.0b3, interní verze 2.0.0.399.
+- Firefox 142+, ID `drobbek@warforum.xyz`.
+- Výchozí sestavení b3a8 bylo uživatelsky ověřeno.
+- Aktuální `updates.json` obsahuje podepsaná vydání b2 a b3. U budoucích verzí ponechte dosavadní feed beze změny, dokud nebude nové podepsané XPI dostupné.
+
+## Sestavení
+
+V kořenové složce projektu:
+
+```bash
+set -e
+for test in tests/*-mock.cjs tests/regression-*.cjs
+do
+  node "$test"
+done
+python3 tests/release-test.py
+python3 tools/build.py dist/Drobbek-2.0.0b3-MOD-Firefox142-Mozilla-signing-unsigned.xpi
+```
+
+Skript balí pouze soubory v `src/`. Testy, výstupy a podpisy nejsou součástí XPI.
 
 ## Podpis a vydání
 
 1. Odešlete unsigned XPI jako novou verzi stávajícího doplňku v AMO (self-distribution / unlisted).
-2. XPI vrácené Mozillou přejmenujte na `Drobbek-2.0.0b2-MOD-Firefox142-signed.xpi`. Neměňte jeho obsah.
-3. Založte veřejný repozitář `Halvar666/drobbek` s větví `main`. Adresa musí odpovídat manifestu v již podepsaném XPI.
-4. Vytvořte GitHub release s tagem `v2.0.0b2` a nahrajte k němu podepsané XPI pod uvedeným názvem.
-5. Spusťte:
+2. XPI vrácené Mozillou přejmenujte na `Drobbek-2.0.0b3-MOD-Firefox142-signed.xpi`. Neměňte jeho obsah.
+3. Nejprve zveřejněte odpovídající zdrojový kód v hlavní větvi existujícího repozitáře `Halvar666/drobbek`. Vytvořte release s tagem `v2.0.0b3` odkazujícím na tento commit a nahrajte k němu podepsané XPI. U dalších vydání použijte příslušnou novou verzi.
+4. Po ověření dostupnosti podepsaného XPI spusťte:
+
    ```bash
-   python3 tools/make-update-manifest.py Drobbek-2.0.0b2-MOD-Firefox142-signed.xpi --tag v2.0.0b2
+   python3 tools/make-update-manifest.py Drobbek-2.0.0b3-MOD-Firefox142-signed.xpi --tag v2.0.0b3
    ```
-   Skript přečte verzi přímo z podepsaného XPI, zkontroluje ID, aktualizační URL,
-   minimální verzi Firefoxu a přítomnost souborů podpisu, vypočítá SHA-256 a sestaví `updates.json`.
-   Přítomnost souborů podpisu není kryptografické ověření; důvěryhodnost podpisu ověří Firefox.
-6. Teprve po ověření dostupnosti podepsaného assetu zveřejněte aktualizovaný `updates.json` v kořeni větve `main`.
 
-Do té doby zůstává seznam aktualizací prázdný. Nepublikujte unsigned XPI jako automatickou aktualizaci.
+   Nástroj čte verzi a SHA-256 z podepsaného XPI, kontroluje ID, aktualizační adresu, minimální verzi Firefoxu, název souboru, tag a přítomnost souborů podpisu. Kryptografickou platnost podpisu ověří Firefox.
 
-## Další verze
+5. Zveřejněte aktualizovaný `updates.json` v kořeni větve `main`.
 
-Zvyšujte číselnou verzi v `src/manifest.json`, zachovejte stejné ID a stejnou HTTPS aktualizační adresu.
-Každou novou verzi nejdříve podepište u Mozilly, následně vydejte na GitHubu a aktualizujte manifest.
-Firefox kontroluje aktualizace nativně; doplněk nepotřebuje vlastní časovač, dodatečná oprávnění ani stahování/spouštění vzdáleného kódu.
+Nepublikujte unsigned XPI jako automatickou aktualizaci. Při instalaci podepsané b3 přes b2 se zachovává ID a přístup ke stávajícím nastavením. Uživatelé b1 bez aktualizační adresy potřebují ruční instalaci.
 
-B1 podepsaná bez update_url se na b2 automaticky nepřepne. B2 je třeba jednorázově ručně nainstalovat.
-Protože se nemění ID, Firefox může při běžné aktualizaci stávající instalace zachovat nastavení.
+## Číslování verzí
 
-## Sestavení unsigned XPI
+| Veřejný název | Interní číslo | Vydání |
+| --- | --- | --- |
+| 2.0.0b1 | 2.0.0.1 | historická beta |
+| 2.0.0b2 | 2.0.0.9 | historická beta |
+| 2.0.0b3a8 | 2.0.0.17 | poslední test b3 |
+| 2.0.0b3 | 2.0.0.399 | beta 3 |
+| 2.0.0b4a1 | 2.0.0.401 | příklad dalšího testu |
+| 2.0.0b4a2 | 2.0.0.402 | příklad dalšího testu |
+| 2.0.0b4 | 2.0.0.499 | příklad další bety |
+| 2.0.0 | 2.0.0.10000 | vyhrazeno pro finální vydání |
 
-```bash
-python3 tools/build.py dist/Drobbek-2.0.0b2-MOD-Firefox142-Mozilla-signing-unsigned.xpi
-```
+Pro betu N je interní čtvrtá složka 100 × N + 99. Pro test aK je 100 × N + K (K = 1 až 98). To zajistí rostoucí čísla v rámci všech testů a bet (N = 1 až 99); dosavadní čísla se zpětně nemění. Finální verze 2.0.0 má interní rezervovanou hodnotu 2.0.0.10000, případné následující 2.0.1 je opět vyšší.
 
-Skript balí pouze zdrojové soubory v `src/`, nikoli starší sestavení, testovací data nebo podpisy.
+Veřejné označení v menu, nastavení a názvu zálohy je odvozeno z manifestu modulem `src/version.js`. Nástroje pro sestavení a generování aktualizací kontrolují shodu s popisem, názvem XPI a tagem. Firefox používá v manifestu pouze číselnou verzi; pole version_name nepodporuje. Ve veřejných oznámeních používejte jednotně tvar 2.0.0bN.
+
+Zachovejte stejné ID, HTTPS aktualizační adresu a vždy rostoucí verzi v manifestu. Podepsaný soubor nejdříve zveřejněte v release a až poté upravte aktualizační feed.

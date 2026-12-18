@@ -1,14 +1,18 @@
 {
   "manifest_version": 2,
   "name": "Drobbek MOD",
-  "version": "2.0.0.9",
-  "description": "phpBB/Warforum moderator tools with BBCode validation and live syntax highlighting, editor line numbers and error navigation, configurable IMG-to-CODE conversion, and complete removal of selected images and clickable thumbnails.",
+  "version": "2.0.0.399",
+  "description": "Drobbek MOD 2.0.0b3 (Beta 3). Warforum: BBCode validation, editor tools, drafts, multiple quotes, duplicate topic suggestions, post filters, image moderation, topic lists and settings backup.",
   "options_ui": {
     "page": "options/options.html",
     "open_in_tab": true
   },
   "background": {
     "scripts": [
+      "version.js",
+      "toolbar-state.js",
+      "topic-index.js",
+      "quote-queue.js",
       "background.js"
     ],
     "persistent": true
@@ -21,8 +25,7 @@
     "tabs"
   ],
   "icons": {
-    "48": "icons/icon48.png",
-    "96": "icons/icon96.png"
+    "16": "icons/icon_on.png"
   },
   "content_scripts": [
     {
@@ -30,17 +33,26 @@
         "<all_urls>"
       ],
       "js": [
+        "topic-index.js",
         "content/bbcode.js",
         "content/moderator.js",
         "content/view.js",
+        "content/drafts.js",
+        "content/preview.js",
+        "content/internal-links.js",
+        "content/quotes.js",
+        "content/topic-check.js",
+        "content/editor-tools.js",
+        "content/folding.js",
         "content/content.js"
       ],
       "run_at": "document_end"
     }
   ],
   "browser_action": {
-    "default_title": "Drobbek",
-    "default_popup": "popup/popup.html"
+    "default_title": "Drobbek MOD 2.0.0b3 – neaktivní",
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon_off.png"
   },
   "browser_specific_settings": {
     "gecko": {

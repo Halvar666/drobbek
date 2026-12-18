@@ -128,7 +128,7 @@ async function saveFormatPrefs(header, row) {
 
 function buildLetters() {
   const grid = $("letters");
-  grid.innerHTML = "";
+  grid.replaceChildren();
 
   // Czech alphabet order (includes diacritics and CH as a separate letter)
   const letters = ["#","0-9","A","Á","B","C","Č","D","Ď","E","É","Ě","F","G","H","CH","I","Í","J","K","L","M","N","Ň","O","Ó","P","Q","R","Ř","S","Š","T","Ť","U","Ú","V","W","X","Y","Ý","Z","Ž"];
@@ -158,7 +158,7 @@ function renderLetters() {
 
 function renderSubforums() {
   const sel = $("subforum");
-  sel.innerHTML = "";
+  sel.replaceChildren();
   if (state.currentUrl) {
     const opt = document.createElement("option");
     opt.value = "__current__";

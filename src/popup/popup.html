@@ -8,14 +8,14 @@
 </head>
 <body>
   <header>
-    <div class="title">Drobbek</div>
+    <div id="releaseTitle" class="title">Drobbek MOD</div>
     <button id="openOptions" class="link">Nastavení</button>
   </header>
 
   <section>
     <label class="row">
       <span>Filtr příspěvků</span>
-      <select id="filter">
+      <select id="filter" disabled>
         <option value="all">Všechny</option>
         <option value="links">Pouze s odkazy (CODE)</option>
         <option value="nolinks">Pouze bez odkazů (CODE)</option>
@@ -24,7 +24,18 @@
         <option value="myreact">Vlastní + reakce na mě</option>
       </select>
     </label>
-    <div id="filterStatus" role="status" class="filter-status"></div>
+    <div id="authorRow" class="row" hidden>
+      <label for="authorSelect">Autor</label>
+      <select id="authorSelect" title="Autoři na této stránce a počty jejich příspěvků"></select>
+      <select id="authorMode" aria-label="Jak filtrovat příspěvky autora">
+        <option value="only">Jen tento autor</option>
+        <option value="hide">Skrýt autora</option>
+      </select>
+    </div>
+    <div class="row">
+      <div id="filterStatus" role="status" class="filter-status"></div>
+      <button id="clearFilters" class="link" hidden>Zrušit filtry</button>
+    </div>
 
     <div class="grid">
       <label><input type="checkbox" id="hideAvatars"> Skrýt avatary</label>
@@ -48,6 +59,7 @@
     </div>
   </section>
 
+  <script src="../version.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -11,18 +11,12 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 from zipfile import ZipFile
+from release_version import release_label, version_tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON_ID = "drobbek@warforum.xyz"
 UPDATE_URL = "https://raw.githubusercontent.com/Halvar666/drobbek/main/updates.json"
 RELEASE_BASE = "https://github.com/Halvar666/drobbek/releases/download/"
-
-
-def version_tuple(s):
-    if not isinstance(s, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,3}", s):
-        raise ValueError(f"Expected a numeric Firefox version: {s!r}")
-    parts = tuple(map(int, s.split(".")))
-    return parts + (0,) * (4 - len(parts))
 
 
 def make_update(xpi, tag, output):
@@ -38,6 +32,12 @@ def make_update(xpi, tag, output):
             raise ValueError("Mozilla signature files absent; do not generate an update for an unsigned XPI")
         m = json.loads(z.read("manifest.json"))
     expected = json.loads((ROOT / "src/manifest.json").read_text(encoding="utf-8"))
+    label = release_label(expected)
+    if tag != "v" + label:
+        raise ValueError("Release tag must be v" + label)
+    major = expected["browser_specific_settings"]["gecko"]["strict_min_version"].split(".")[0]
+    if xpi.name != f"Drobbek-{label}-MOD-Firefox{major}-signed.xpi":
+        raise ValueError("Signed release asset name does not match the manifest")
     g = m["browser_specific_settings"]["gecko"]
     eg = expected["browser_specific_settings"]["gecko"]
     if g["id"] != ADDON_ID or g["update_url"] != UPDATE_URL or g["strict_min_version"] != eg["strict_min_version"] or m["version"] != expected["version"]:

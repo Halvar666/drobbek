@@ -199,18 +199,22 @@ function ensureResizableTextarea(ta, storageKey){
 function createLivePreview(ta){
   const wrap = document.createElement("div");
   wrap.className="dbb-preview-wrap";
-  wrap.innerHTML = `
-    <div class="dbb-preview-head">
-      <button type="button" class="dbb-preview-btn" data-act="toggle">Náhled</button>
-      <span class="dbb-preview-status"></span>
-    </div>
-    <div class="dbb-preview" style="display:none"></div>
-  `;
-  const btn=wrap.querySelector(".dbb-preview-btn");
-  const box=wrap.querySelector(".dbb-preview");
-  const status=wrap.querySelector(".dbb-preview-status");
+  const head = document.createElement("div");
+  head.className = "dbb-preview-head";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "dbb-preview-btn";
+  btn.dataset.act = "toggle";
+  btn.textContent = "Náhled";
+  const status = document.createElement("span");
+  status.className = "dbb-preview-status";
+  const box = document.createElement("div");
+  box.className = "dbb-preview";
+  box.style.display = "none";
+  head.append(btn,status);
+  wrap.append(head,box);
   function render(){
-    box.innerHTML = DrobbekBB.bb2html(ta.value||"");
+    box.replaceChildren(DrobbekPreview.render(document, ta.value || ""));
     status.textContent = "Aktualizováno";
     setTimeout(()=>status.textContent="", 600);
   }
@@ -224,7 +228,7 @@ function createLivePreview(ta){
   });
   ta.insertAdjacentElement("afterend", wrap);
 }
-function addQuickSmilesAndTags(ta){
+function addQuickSmilesAndTags(ta, post){
   // smiles
   const smiles = document.createElement("div");
   smiles.className="dbb-smiles";
@@ -240,7 +244,7 @@ function addQuickSmilesAndTags(ta){
     smiles.appendChild(a);
   }
   // bbtags
-  const tags=[["B","[b]","[/b]"],["i","[i]","[/i]"],["u","[u]","[/u]"],["Quote","[quote]","[/quote]"],["Code","[code]","[/code]"],["List","[list]\n[*]","[/list]"],["Img","[img]","[/img]"],["Url","[url]","[/url]"],["Hide","[hide]","[/hide]"]];
+  const tags=[["B","[b]","[/b]"],["i","[i]","[/i]"],["u","[u]","[/u]"],["Quote","[quote]","[/quote]"],["Code","[code]","[/code]"],["List","[list]\n[*]","[/list]"],["Img","[img]","[/img]"],["Url","[url]","[/url]"],["Hide","[hide]","[/hide]"],["Spoiler","[spoiler]","[/spoiler]"]];
   const tagbar=document.createElement("div");
   tagbar.className="dbb-tags";
   for (const [lbl, open, close] of tags) {
@@ -264,8 +268,8 @@ function addQuickSmilesAndTags(ta){
     });
     tagbar.appendChild(b);
   }
-  ta.parentElement?.insertBefore(tagbar, ta);
-  ta.parentElement?.insertBefore(smiles, ta);
+  if(post.quickMsgBBtags) ta.parentElement?.insertBefore(tagbar, ta);
+  if(post.quickMsgSmiles) ta.parentElement?.insertBefore(smiles, ta);
 }
 function internalCheckBB(ta){
   return DrobbekBB.checkTags(ta?.value || "");
@@ -676,6 +680,14 @@ function createBBCodeHighlighter(ta, {check = true, lineNumbers = true} = {}){
   document.fonts?.ready.then(() => { copyMetrics(); queueScroll(); });
 
   update();
+  if (typeof DrobbekEditor !== "undefined") {
+    DrobbekEditor.setNavigator(ta, (start,end) => {
+      if (ta.value !== lastText) update();
+      if (!textNodes.length || !rectAt(start)) return false;
+      jumpToRange({start,end});
+      return true;
+    });
+  }
 }
 
 function applyViewHides(settings){
@@ -683,11 +695,47 @@ function applyViewHides(settings){
   return DrobbekView.applyHides(document, settings.view);
 }
 
-function applyFilter(filter){
+let authorNotice = null;
+function updateAuthorNotice(current){
+  if (!current.author) {
+    authorNotice?.remove();
+    authorNotice = null;
+    return;
+  }
+  if (!authorNotice?.isConnected){
+    const first = DrobbekView.collectPosts(document)[0];
+    const anchor = first?.classic ? first.row.closest("table.forumline") : first?.row;
+    if (!anchor?.parentNode) return;
+    authorNotice = document.createElement("div");
+    authorNotice.className = "dbb-author-notice";
+    const label = document.createElement("span");
+    label.setAttribute("role","status");
+    authorNotice.appendChild(label);
+    for(const [text,resetAll] of [["Zrušit filtr autora",false],["Zobrazit vše",true]]){
+      const button = document.createElement("button");
+      button.type="button";
+      button.textContent=text;
+      button.addEventListener("click",()=>{
+        const result = applyFilter(resetAll ? "all" : DrobbekView.currentFilter(document).filter,null);
+        if (!result.ok) window.alert(result.error);
+      });
+      authorNotice.appendChild(button);
+    }
+    anchor.parentNode.insertBefore(authorNotice,anchor);
+  }
+  const action = current.author.mode === "only" ? "Pouze příspěvky od" : "Skryté příspěvky od";
+  authorNotice.firstChild.textContent = action + " " + current.author.name +
+    " · Zobrazeno " + current.visible + " z " + current.total;
+  authorNotice.lastChild.hidden = current.filter === "all";
+}
+function applyFilter(filter,authorChoice){
   if (!/viewtopic\.php/i.test(location.href)) {
     return {ok:false,filter:"all",error:"Filtr je k dispozici pouze v tématu."};
   }
-  return DrobbekView.filterPosts(document, filter);
+  const result = DrobbekView.filterPosts(document, filter,authorChoice);
+  const current = DrobbekView.currentFilter(document);
+  if (result.ok) updateAuthorNotice(current);
+  return {...current,...result};
 }
 
 function makeClickableNicks(){
@@ -705,31 +753,6 @@ function makeClickableNicks(){
     });
   }
 }
-
-function addQuickQuoteButtons(){
-  if (!/viewtopic\.php/i.test(location.href)) return;
-  const ta = document.querySelector("textarea[name=message], textarea[name=input], textarea") || null;
-  if (!ta) return;
-  const posts=[...document.querySelectorAll("div.post")];
-  for (const p of posts){
-    if (p.dataset.drobbekQuoteDone) continue;
-    p.dataset.drobbekQuoteDone="1";
-    const author = p.querySelector(".username, .postauthor, .name")?.textContent?.trim() || "";
-    const body = p.querySelector(".postbody") || p;
-    const btn=document.createElement("button");
-    btn.type="button";
-    btn.textContent="RQ";
-    btn.className="dbb-rq";
-    btn.title="Rychlá citace do rychlé odpovědi";
-    btn.addEventListener("click", ()=>{
-      const quote = `[quote="${author}"]\n${(body.innerText||"").trim()}\n[/quote]\n`;
-      insertAtCursor(ta, quote);
-      ta.scrollIntoView({block:"center"});
-    });
-    (p.querySelector(".postbody")||p).insertAdjacentElement("beforebegin", btn);
-  }
-}
-
 
 async function harvestFromUrlWAR(urlStr, harvestId){
   const url = new URL(urlStr);
@@ -981,6 +1004,17 @@ function injectStyles(){
   const s=document.createElement("style");
   s.id="drobbek-base-style";
   s.textContent = `
+.dbb-author-notice{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;margin:5px 0;padding:6px 9px;border-left:3px solid #efb850;background:#353535;color:#eee;font:12px/1.5 sans-serif;box-sizing:border-box}
+.dbb-author-notice span{flex:1 1 160px;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.dbb-author-notice button{background:#494949;color:#fff;border:1px solid #888;border-radius:4px;padding:3px 7px;font:inherit;cursor:pointer}
+.dbb-author-notice button[hidden]{display:none!important}
+.dbb-author-notice button:hover{background:#646464}
+.dbb-fold-box{display:flow-root;max-width:100%;min-width:0}
+.dbb-fold-toggle{display:block;margin:4px auto;padding:3px 10px;color:#ffdd96;background:#383838;border:1px solid #777;border-radius:4px;cursor:pointer;font:12px/1.5 sans-serif}
+.dbb-fold-toggle:hover{background:#505050}
+.dbb-fold-toggle[hidden]{display:none!important}
+.dbb-preview details{padding:5px;border:1px solid #777}
+.dbb-preview summary{cursor:pointer;color:#ffdd96}
 .dbb-smiles{display:flex; flex-wrap:wrap; gap:4px; margin:6px 0}
 .dbb-smiles img{width:16px;height:16px}
 .dbb-tags{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0}
@@ -989,7 +1023,21 @@ function injectStyles(){
 .dbb-preview{padding-top:6px}
 .dbb-quote{border-left:3px solid #ccc; margin:6px 0; padding:6px}
 .dbb-qwho{font-size:12px; opacity:.7; margin-bottom:4px}
-.dbb-rq{float:right; margin:0 0 6px 6px; font-size:12px}
+.dbb-quote-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin:0 0 4px;padding:2px 0}
+.dbb-quote-tools button,.dbb-quote-panel button,.dbb-quote-float button,.dbb-quote-jump{color:#e5e5e5;background:#484848;border:1px solid #777;border-radius:4px;padding:3px 7px;font:12px/1.35 sans-serif;cursor:pointer}
+.dbb-quote-tools button:disabled,.dbb-quote-panel button:disabled,.dbb-quote-float button:disabled{opacity:.55;cursor:default}
+.dbb-quote-tools button:hover:not(:disabled),.dbb-quote-panel button:hover:not(:disabled),.dbb-quote-float button:hover:not(:disabled),.dbb-quote-jump:hover{background:#626262}
+.dbb-quote-panel{box-sizing:border-box;max-width:100%;margin:5px 0;padding:7px;border:1px solid #646464;border-radius:4px;background:#353535;color:#dedede;font:12px/1.45 sans-serif}
+.dbb-quote-panel ol{margin:4px 0 6px;padding-left:23px}
+.dbb-quote-panel li{padding:3px 0;overflow-wrap:anywhere}
+.dbb-quote-panel li button{margin-left:7px}
+.dbb-quote-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dbb-quote-status{overflow-wrap:anywhere}
+.dbb-quote-error{color:#ffabab!important}
+.dbb-quote-float{display:flex;gap:4px;position:fixed;z-index:2147483000;max-width:calc(100vw - 16px);padding:4px;background:#333;border:1px solid #999;border-radius:5px;box-shadow:0 2px 8px #0007}
+.dbb-quote-jump{position:fixed;z-index:2147482900;bottom:15px;right:15px;box-shadow:0 2px 8px #0007}
+.dbb-quote-flash{position:fixed;z-index:2147482950;bottom:51px;right:15px;max-width:min(360px,calc(100vw - 30px));padding:7px 10px;color:#ddd;background:#333;border:1px solid #777;border-radius:4px;font:12px/1.4 sans-serif;overflow-wrap:anywhere;pointer-events:none}
+.dbb-quote-panel[hidden],.dbb-quote-panel [hidden],.dbb-quote-float[hidden],.dbb-quote-jump[hidden],.dbb-quote-flash[hidden]{display:none!important}
 .dbb-imgcode-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px 0}
 .dbb-imgcode-button{display:inline-block;margin:0;padding:3px 8px;border:1px solid #8a9aaa;border-radius:3px;background:#34495e;color:#fff;font:12px/1.3 sans-serif;cursor:pointer}
 .dbb-imgcode-button:hover{background:#45627e}
@@ -1019,6 +1067,32 @@ function injectStyles(){
 .dbb-imgcode-footer button:disabled{opacity:.55; cursor:wait}
 .dbb-imgcode-editor-notice{margin:8px 0; padding:10px 12px; border:1px solid #5685a7; border-radius:4px; background:#eaf4fb; color:#18374d; font:13px/1.4 sans-serif}
 .dbb-imgcode-editor-notice.dbb-imgcode-warning{border-color:#bd8b39; background:#fff3d8; color:#573d12}
+.dbb-editor-tools{box-sizing:border-box;max-width:100%;margin:4px 0;padding:5px 7px;background:#353535;color:#dedede;border:1px solid #676767;border-radius:4px;font:12px/1.45 sans-serif}
+.dbb-editor-tools-bar,.dbb-editor-tool-panel{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dbb-editor-tool-panel{margin-top:5px;padding-top:5px;border-top:1px solid #5c5c5c}
+.dbb-editor-tools [hidden]{display:none!important}
+.dbb-editor-tools button{border:1px solid #777;border-radius:3px;background:#484848;color:#eee;font:inherit;padding:3px 7px;cursor:pointer}
+.dbb-editor-tools button:hover{background:#626262}
+.dbb-editor-tools input:not([type=checkbox]){background:#282828;color:#eee;border:1px solid #797979;border-radius:3px;padding:3px 5px;max-width:100%;width:180px;box-sizing:border-box;font:inherit}
+.dbb-editor-tools input[type=number]{width:90px}
+.dbb-editor-tools label{display:flex;align-items:center;gap:3px}
+.dbb-editor-tools-hint{color:#bababa}
+.dbb-editor-tools-status:not(:empty){display:block;color:#ffdb91;overflow-wrap:anywhere;margin-top:3px}
+.dbb-topic-check{background:#353535;color:#dedede;border:1px solid #676767;border-radius:4px;padding:6px 8px;margin:6px 0;max-width:100%;box-sizing:border-box;font:12px/1.45 sans-serif;overflow-wrap:anywhere}
+.dbb-topic-check ul{margin:4px 0;padding-left:22px}
+.dbb-topic-check ul:empty{display:none}
+.dbb-topic-check li{padding:2px 0}
+.dbb-topic-check a{color:#ffd27f;text-decoration:underline}
+.dbb-topic-check button{margin-left:8px;color:#e5e5e5;background:#484848;border:1px solid #777;border-radius:3px;padding:3px 7px;font:inherit;cursor:pointer}
+.dbb-topic-check button:disabled{opacity:.55;cursor:default}
+.dbb-drafts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-width:100%;margin:5px 0;padding:5px 7px;border:1px solid #616161;border-radius:4px;background:#353535;color:#dedede;font:12px/1.4 sans-serif;box-sizing:border-box}
+.dbb-drafts-status{flex:1 1 200px;overflow-wrap:anywhere}
+.dbb-drafts-error{color:#ffabab}
+.dbb-drafts-picker{max-width:min(100%,290px);min-width:0;background:#292929;color:#eee;border:1px solid #767676;border-radius:3px;padding:2px 4px;font:inherit}
+.dbb-drafts button{color:#e5e5e5;background:#494949;border:1px solid #777;border-radius:3px;padding:3px 7px;font:inherit;cursor:pointer}
+.dbb-drafts button:disabled{opacity:.55;cursor:default}
+.dbb-drafts button:hover:not(:disabled){background:#5b5b5b}
+.dbb-drafts [hidden]{display:none!important}
 .dbb-bbcheck-wrap{position:relative;display:block;min-width:0}
 .dbb-bbcheck-layer{position:absolute;z-index:1;left:0;top:0;display:none;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;color:inherit}
 .dbb-bbcheck-error{color:#ffabab;background:rgba(255,90,90,.15);text-decoration-line:underline;text-decoration-style:wavy;text-decoration-color:#ff9090;text-decoration-thickness:1px;border-radius:2px}
@@ -1037,8 +1111,11 @@ textarea.dbb-bbcheck-textarea.dbb-bbcheck-active::selection{color:transparent!im
 
 async function init(){
   const settings = await browser.runtime.sendMessage({type:"getSettings"});
-  if (!isEnabledForSite(settings, location.href)) return;
-  if (!isPhpBBPage(location.href)) return;
+  const active = isEnabledForSite(settings,location.href) && isPhpBBPage(location.pathname);
+  const report = () => browser.runtime.sendMessage({type:"drobbekPageState",active}).catch(()=>{});
+  if (!active) return;
+  window.addEventListener("pageshow",report);
+  void report();
 
   injectStyles();
 
@@ -1048,6 +1125,14 @@ async function init(){
 
   // posting enhancements
   const tas = getTextareas(document);
+  if (settings.post.topicDuplicateCheck !== false) {
+    try {
+      if (DrobbekTopicIndex.page(location.href)?.kind === "viewforum") {
+        void DrobbekTopicCheck.record(document,location.href).catch(()=>{});
+      }
+      for(const ta of tas) DrobbekTopicCheck.install(ta);
+    } catch (e) { console.warn("Drobbek: kontrola možných duplicit se nepodařila.",e); }
+  }
   if (settings.post.resizeTextarea) {
     for (const ta of tas) ensureResizableTextarea(ta, `${location.hostname}:${ta.name||"ta"}`);
   }
@@ -1058,7 +1143,7 @@ async function init(){
     // only for likely editor textarea(s)
     for (const ta of tas){
       if ((ta.name||"").toLowerCase()==="message" || (ta.name||"").toLowerCase()==="input" || tas.length===1){
-        addQuickSmilesAndTags(ta);
+        addQuickSmilesAndTags(ta,settings.post);
       }
     }
   }
@@ -1066,8 +1151,16 @@ async function init(){
   // view enhancements
   applyViewHides(settings);
   if (settings.post.clickableNicks) makeClickableNicks();
-  if (settings.post.quickQuote) addQuickQuoteButtons();
+  try { DrobbekQuotes.install(settings.post); } catch (e) { console.warn("Drobbek: citace se nepodařilo inicializovat.", e); }
 
+  if (/\/viewtopic\.php$/i.test(location.pathname)) {
+    try { DrobbekFolding.install(document,settings.view,DrobbekView.collectPosts(document)); }
+    catch (e) { console.warn("Drobbek – sbalování bloků",e); }
+  }
+  if (settings.view.internalLinkNames !== false && /\/viewtopic\.php$/i.test(location.pathname)) {
+    void DrobbekInternalLinks.install(document,settings.view,DrobbekView.collectPosts(document))
+      .catch(e=>console.warn("Drobbek – názvy interních odkazů",e));
+  }
   // Warforum moderator image tools, each independently controlled in options.
   if (/viewtopic\.php/i.test(location.href)) {
     DrobbekModerator.install({
@@ -1102,7 +1195,7 @@ async function init(){
   // message handler
   browser.runtime.onMessage.addListener(async (msg)=>{
     if (msg?.type==="setFilter") {
-      const result = applyFilter(msg.filter);
+      const result = applyFilter(msg.filter,msg.author);
       if (msg.source === "contextMenu" && !result?.ok && result?.error) window.alert(result.error);
       return result;
     }
@@ -1115,7 +1208,13 @@ async function init(){
       applyViewHides(s);
     }
     if (msg?.type==="harvestTopics") { await harvestTopicsWAR(); }
-    if (msg?.type==="harvestFromUrl") { return await harvestFromUrlWAR(msg.url, msg.harvestId); }
+    if (msg?.type==="harvestFromUrl") {
+      const result = await harvestFromUrlWAR(msg.url, msg.harvestId);
+      if (settings.post.topicDuplicateCheck !== false && result?.ok && result.topics?.length) {
+        try { await DrobbekTopicCheck.record(document,location.href,result.topics,msg.url); } catch {}
+      }
+      return result;
+    }
     if (msg?.type==="isModeratorWarforum") {
       return {isModerator: DrobbekModerator.isModerator(document, location.hostname)};
     }
@@ -1133,9 +1232,21 @@ async function init(){
     return undefined;
   });
 
+  // Attach draft observers before pending moderator edits, so a change made
+  // by IMG → CODE can also be saved without replacing any prior draft.
+  if (settings.post.autoDrafts !== false) {
+    for (const ta of tas) DrobbekDrafts.install(ta);
+  }
+
   // If this is the edit page opened from the IMG → CODE tool, prepare the
   // selected BBCode changes in the textarea. The post is never submitted here.
   await DrobbekModerator.applyPendingEdit();
+
+  // Extra editor controls must be inserted before the textarea gets a mirror
+  // wrapper; otherwise the controls would shift the overlay relative to it.
+  try {
+    for (const ta of tas) DrobbekEditor.install(ta, settings.post);
+  } catch (e) { console.warn("Drobbek: rozšířené ovládání editoru se nepodařilo načíst.", e); }
 
   // Line numbers and live BBCode checking are independently configurable.
   if (settings.post.internalCheck || settings.post.lineNumbers !== false) {
@@ -1147,22 +1258,6 @@ async function init(){
     for (const ta of targets) createBBCodeHighlighter(ta, {
       check: Boolean(settings.post.internalCheck),
       lineNumbers: settings.post.lineNumbers !== false
-    });
-  }
-
-  // search & replace helper (Ctrl+Shift+F)
-  if (settings.post.searchNreplace) {
-    window.addEventListener("keydown", (e)=>{
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase()==="f") {
-        const ta = document.activeElement?.tagName==="TEXTAREA" ? document.activeElement : (document.querySelector("textarea")||null);
-        if (!ta) return;
-        const find = prompt("Najít:", "");
-        if (find===null || find==="") return;
-        const repl = prompt("Nahradit čím:", "");
-        if (repl===null) return;
-        ta.value = (ta.value||"").split(find).join(repl);
-        ta.dispatchEvent(new Event("input", {bubbles:true}));
-      }
     });
   }
 

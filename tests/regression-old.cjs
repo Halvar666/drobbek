@@ -1,0 +1,28 @@
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert/strict');
+const path = require('path');
+const c = vm.createContext({console});
+vm.runInContext(fs.readFileSync('src/content/bbcode.js','utf8'), c);
+const full = fs.readFileSync('src/content/content.js','utf8');
+vm.runInContext(full.replace(/\binit\(\);\s*$/, ''), c);
+const {analyzeTags,checkTags} = c.DrobbekBB;
+const starts = text => Array.from(c.editorLineStarts(text));
+const line = (text, offset) => c.editorLineIndex(c.editorLineStarts(text),offset)+1;
+let count=0;
+function test(name, fn) { fn(); count++; console.log('PASS', name); }
+test('empty textarea starts on line 1',()=>assert.deepEqual(starts(''),[0]));
+test('includes blank lines and trailing newline',()=>assert.deepEqual(starts('a\n\nb\n'),[0,2,3,5]));
+test('logical lines use LF, not visual wrapping',()=>assert.deepEqual(starts('a'.repeat(500)+'\nB'),[0,501]));
+test('UTF-16 offsets match selectionStart',()=>{let t='ěšč🙂\n[b]'; assert.equal(line(t,t.indexOf('[b]')),2);});
+test('all line offsets resolve to matching logical row',()=>{const t='a\n\nX\ny\n'; for(let i=0;i<=t.length;i++) assert.equal(line(t,i), t.slice(0,i).split('\n').length);});
+test('long text, distant errors navigation',()=>{let t=Array.from({length:2000},(_,i)=>'Číslo '+i).join('\n')+'\n[/url]'; let a=analyzeTags(t); assert.equal(a.errors.length,1); assert.equal(line(t,a.ranges[0].start),2001); assert.equal(t.slice(a.ranges[0].start,a.ranges[0].end),'[/url]');});
+test('unclosed tags on distinct and blank lines',()=>{let t='[b]foo\n\ntext\n[i]bar'; let a=analyzeTags(t); assert.deepEqual(Array.from(a.ranges,r=>line(t,r.start)),[1,4]);});
+test('mismatched nesting highlights both involved tags',()=>{let t='[b]\n[i]foo\n[/b]\n[/i]'; let a=analyzeTags(t); assert.equal(a.errors.length,1); assert.deepEqual(Array.from(a.ranges,r=>line(t,r.start)),[2,3]);});
+test('protected code block and list marker remain valid',()=>{assert.equal(checkTags('[code]\n[b]\n[/code]\n[list][*]x[/list]').length,0)});
+test('correct clickable thumbnail remains valid',()=>assert.equal(checkTags('[url=https://example.test/a][img]https://example.test/b.jpg[/img][/url]').length,0));
+test('unknown custom tag ignored',()=>assert.equal(checkTags('[warforum-special]text').length,0));
+test('valid nested BBCode',()=>assert.equal(checkTags('[quote="test"][b]foo[/b][/quote]').length,0));
+test('closing without opening',()=>assert.equal(checkTags('a\n[/img]').length,1));
+test('manifest + independent default/option wiring',()=>{const m=JSON.parse(fs.readFileSync('src/manifest.json')); assert.equal(m.version,'2.0.0.399'); assert.equal(m.browser_specific_settings.gecko.strict_min_version,'142.0'); assert.equal(m.browser_specific_settings.gecko.id,'drobbek@warforum.xyz'); const bg=fs.readFileSync('src/background.js','utf8'); assert.ok(bg.includes('lineNumbers: true'));const options=fs.readFileSync('src/options/options.js','utf8'); assert.ok(options.includes('post.lineNumbers = $("lineNumbers").checked')); assert.ok(options.includes('state.post.lineNumbers !== false')); assert.ok(full.includes('if (settings.post.internalCheck || settings.post.lineNumbers !== false)'));});
+console.log(count+' logic/regression tests passed');

@@ -7,7 +7,8 @@
   <link rel="stylesheet" href="options.css" />
 </head>
 <body>
-  <h1>Drobbek – Nastavení</h1>
+  <h1 id="releaseTitle">Drobbek MOD – Nastavení</h1>
+  <p id="technicalVersion" class="hint"></p>
 
   <section>
     <h2>Psaní příspěvků</h2>
@@ -16,21 +17,38 @@
       <label><input type="checkbox" id="predefinedMsg"> Používat šablony</label>
       <label><input type="checkbox" id="insertAtCursor"> Vkládat smajlíky na pozici kurzoru</label>
       <label><input type="checkbox" id="livePreview"> Používat živý náhled odesílaného textu</label>
+      <label><input type="checkbox" id="autoDrafts"> Automaticky ukládat rozepsané příspěvky</label>
+      <p class="hint">Koncepty zůstávají pouze v tomto profilu Firefoxu (30 dní od posledního uložení). Obnova je ruční, kopie se v této testovací verzi nemaže automaticky ani po odeslání. Soukromá okna se neukládají. Po změně nastavení uložte vše a obnovte stránku.</p>
+      <div class="row"><button id="clearDrafts" type="button">Smazat všechny koncepty</button><span id="draftStatus" role="status"></span></div>
       <label><input type="checkbox" id="internalCheck"> Kontrolovat správnost tagů v příspěvku</label>
       <p class="hint">Kontrola probíhá už při psaní i při otevření staršího příspěvku. Chybné tagy se zvýrazní červeně; před odesláním zůstává zachováno závěrečné upozornění.</p>
       <label><input type="checkbox" id="lineNumbers"> Zobrazovat čísla řádků v editoru</label>
       <p class="hint">Číslují se skutečné řádky textu. Při zapnuté kontrole BBCode jsou chybné řádky označené červeně. Změny nastavení uložte a obnovte stránku.</p>
       <label><input type="checkbox" id="quickMsgSmiles"> Přidat smajlíky k rychlé odpovědi</label>
       <label><input type="checkbox" id="quickMsgBBtags"> Přidat BB tagy k rychlé odpovědi</label>
-      <label><input type="checkbox" id="quickQuote"> Citovat přes rychlou odpověď</label>
+      <label><input type="checkbox" id="quickQuote"> Citovat přes rychlou odpověď (RQ)</label>
+      <label><input type="checkbox" id="selectedQuote"> Citovat označenou část příspěvku</label>
+      <label><input type="checkbox" id="multiQuote"> Umožnit vícenásobné citace</label>
+      <p class="hint">Označte text a použijte plovoucí tlačítko Citovat výběr. Tlačítko + Citace přidá text do fronty, která zůstává při stránkování téhož tématu ve stejné kartě. Frontu lze vložit do odpovědi nebo ručně vyprázdnit; po zavření karty se zruší.</p>
+      <label><input type="checkbox" id="topicDuplicateCheck"> Upozorňovat na podobná témata při zakládání tématu</label>
+      <p class="hint">Lokální index názvů se plní při prohlížení sekce nebo generování pokročilého seznamu témat. Kontrola neposílá zadávaný název na server, není úplná a neblokuje odeslání. Data starší než 30 dní jsou vyřazena; soukromá okna se neindexují.</p>
       <label><input type="checkbox" id="clickableNicks"> Používat klikací nicky</label>
       <label><input type="checkbox" id="searchNreplace"> Používat „Najít a nahradit“</label>
+      <p class="hint">Panel otevřete tlačítkem nebo klávesami Ctrl+Shift+F v editoru. Umožňuje najít další/předchozí výskyt, jednotlivou náhradu i hromadnou náhradu s potvrzením.</p>
+      <label><input type="checkbox" id="editorShortcuts"> Klávesové zkratky BBCode a přechod na řádek</label>
+      <p class="hint">Ctrl+B/I/U: tučné, kurzíva, podtržení. Ctrl+Alt+Q/C/H/L: citace, kód, skrytý text, odkaz. Ctrl+Alt+G: přejít na řádek. Platí jen při psaní v editoru.</p>
     </div>
   </section>
 
   <section>
     <h2>Prohlížení topiců</h2>
     <div class="grid">
+      <label><input type="checkbox" id="internalLinkNames"> Pojmenovávat interní odkazy názvy témat</label>
+      <p class="hint">Pouze v příspěvcích Warfora. Názvy se načtou z cílových témat (nejvýše 24 na stránku). Původní adresa zůstává v odkazu. Po uložení obnovte stránku.</p>
+      <label><input type="checkbox" id="foldQuotes"> Sbalovat dlouhé citace</label>
+      <label><input type="checkbox" id="foldCode"> Sbalovat dlouhé bloky CODE</label>
+      <label>Výška sbaleného bloku v px <input type="number" min="100" max="1200" id="foldHeight" style="width:7em"></label>
+      <p class="hint">Výchozí výška je 300 px. Po uložení obnovte stránku tématu.</p>
       <label><input type="checkbox" id="hideRanks"> Skrýt hodnosti</label>
       <label><input type="checkbox" id="hideAvatars"> Skrýt avatary</label>
       <label><input type="checkbox" id="hideSign"> Skrýt podpisy</label>
@@ -79,6 +97,8 @@
     <span id="status"></span>
   </div>
 
+  <script src="../version.js"></script>
   <script src="options.js"></script>
+<script src="backup.js"></script>
 </body>
 </html>

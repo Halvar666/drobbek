@@ -11,3 +11,10 @@ button{padding:6px 10px; cursor:pointer}
 .subtitle{font-weight:600; margin-bottom:6px}
 
 .filter-status{font-size:12px;margin:3px 0 6px;min-height:1em;opacity:.85}
+
+#authorRow{margin-top:7px;gap:6px}
+#authorRow[hidden]{display:none}
+#authorRow select{min-width:0}
+#authorSelect{flex:1 1 0;width:0;text-overflow:ellipsis}
+#authorMode{flex:none}
+#clearFilters{white-space:nowrap;font-size:12px}

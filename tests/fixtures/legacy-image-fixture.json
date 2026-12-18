@@ -1,0 +1,24 @@
+{
+  "original": [
+    "http://s19.postimg.org/drobbek-test-01/example-a.jpg",
+    "http://s19.postimg.org/drobbek-test-02/example-b.png"
+  ],
+  "rendered": [
+    "http://s19.postimg.cc/drobbek-test-01/example-a.jpg",
+    "http://s19.postimg.cc/drobbek-test-02/example-b.png"
+  ],
+  "aliases": [
+    [
+      "postimg.org",
+      "postimg.cc"
+    ],
+    [
+      "pixxxels.org",
+      "pixxxels.cc"
+    ],
+    [
+      "pixhost.org",
+      "pixhost.to"
+    ]
+  ]
+}
